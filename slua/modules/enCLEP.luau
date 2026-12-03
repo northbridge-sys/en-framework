@@ -181,6 +181,28 @@ function enCLEP.ListenChat(domain: string, owner_only: boolean, handler_function
 end
 
 --[[
+Gets a list of all domains listened to via chat.
+]]
+function enCLEP.GetAllDomainsChat(): {string}
+    local out = {}
+    for domain, handler in pairs(enCLEP._chat.handlers) do
+        out[#out + 1] = domain
+    end
+    return out
+end
+
+--[[
+Gets a list of all domains listened to via link_message.
+]]
+function enCLEP.GetAllDomainsLink(): {string}
+    local out = {}
+    for domain, handler in pairs(enCLEP._link.handlers) do
+        out[#out + 1] = domain
+    end
+    return out
+end
+
+--[[
 Stops listening to a CLEP domain via link_message.
 @param domain CLEP domain
 ]]
