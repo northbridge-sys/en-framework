@@ -16,7 +16,8 @@ type self = {
         },
         key_name: string?,
         hash_algo: string?,
-        sign_algo: string?
+        sign_algo: string?,
+        key_error: string?
     },
     headers: {[string]: string},
     payload: {
