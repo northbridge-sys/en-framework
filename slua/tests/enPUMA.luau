@@ -5,9 +5,9 @@ local enPUMA = require("@en-framework/enPUMA")
 
 local function main()
     enConsole.Info("enPUMA test writing")
-    enPUMA.WritePair(LINK_THIS, "test1", "value for test1")
-    enPUMA.WritePair(LINK_THIS, "test2", "~value for test2")
-    enPUMA.WritePair(LINK_THIS, "test3", "|value for test3")
+    enPUMA.WritePair("test1", "value for test1")
+    enPUMA.WritePair("test2", "~value for test2")
+    enPUMA.WritePair("test3", "|value for test3")
 
     enConsole.Info("enPUMA test reading")
     for _, key in {"test1", "test2", "test3"} do
@@ -17,9 +17,9 @@ local function main()
     end
 
     enConsole.Info("enPUMA test erasing")
-    enPUMA.WritePair(LINK_THIS, "test1")
-    enPUMA.WritePair(LINK_THIS, "test2")
-    enPUMA.WritePair(LINK_THIS, "test3")
+    enPUMA.WritePair("test1")
+    enPUMA.WritePair("test2")
+    enPUMA.WritePair("test3")
 
     enConsole.Info("enPUMA test checking")
     for _, key in {"test1", "test2", "test3"} do
