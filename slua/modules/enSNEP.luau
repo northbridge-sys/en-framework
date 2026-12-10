@@ -66,18 +66,32 @@ function enSNEP.Verify(
 }?
     local utime = os.time() :: number
 
-    local success, snep_token_data = pcall(lljson.decode(snep_token))
+    local success, snep_token_data = pcall(lljson.decode, snep_token)
     if not success or not snep_token_data then
-        error(`Failed to decode token`)
+        error(`Failed to decode token: {snep_token}`)
     end
     if utime > snep_token_data.e then
         error(`Token expired`)
     end
-
+    --[[
+    local output = {
+        h = hash_algo or "sha256",
+        k = key.key_name,
+        n = nonce,
+        e = expire_time
+    }
+    if key.sym then
+        output.t = "HMAC"
+        output.s = ll.HMAC(key.secret :: string, tostring(nonce) .. tostring(expire_time) .. payload_raw, hash_algo or "sha256")
+    else
+        output.t = "RSA"
+        output.s = ll.SignRSA(key.private_key :: string, tostring(nonce) .. tostring(expire_time) .. payload_raw, hash_algo or "sha256")
+    end
+    ]]
     assert(enSNEP._keys[snep_token_data.k], `Unknown signature key_name: {snep_token_data.k}`)
     if snep_token_data.t == "RSA" then
         assert(enSNEP._keys[snep_token_data.k].public_key, `Failed to get public key for {snep_token_data.k}`)
-        if ll.VerifyRSA(enSNEP._keys[snep_token_data.k].public_key, tostring(snep_token_data.e) .. payload_raw, snep_token_data.s, snep_token_data.h) then
+        if ll.VerifyRSA(enSNEP._keys[snep_token_data.k].public_key, tostring(snep_token_data.n) .. tostring(snep_token_data.e) .. payload_raw, snep_token_data.s, snep_token_data.h) then
             -- signature verified succesfully
             return {key_name = snep_token_data.k, sign_algo = "RSA", hash_algo = snep_token_data.h}
         end
@@ -85,14 +99,14 @@ function enSNEP.Verify(
         error(`Failed to verify RSA signature for {snep_token_data.k}`)
     elseif snep_token_data.t == "HMAC" then
         assert(enSNEP._keys[snep_token_data.k].secret, `Failed to get secret for {snep_token_data.k}`)
-        if ll.HMAC(enSNEP._keys[snep_token_data.k].secret, tostring(snep_token_data.e) .. payload_raw, snep_token_data.h) == snep_token_data.s then
+        if ll.HMAC(enSNEP._keys[snep_token_data.k].secret, tostring(snep_token_data.n) .. tostring(snep_token_data.e) .. payload_raw, snep_token_data.h) == snep_token_data.s then
             -- signature verified succesfully
             return {key_name = snep_token_data.k, sign_algo = "HMAC", hash_algo = snep_token_data.h}
         end
         -- either the signature was invalid, our public key is wrong, or the signature is older than seconds_to_check
-        error(`Failed to verify HMAC signature for {snep_token_data.k}`)
+        error(`Failed to verify HMAC signature for {snep_token_data.k}: {ll.HMAC(enSNEP._keys[snep_token_data.k].secret, tostring(snep_token_data.n) .. tostring(snep_token_data.e) .. payload_raw, snep_token_data.h)} ~= {snep_token_data.s}`)
     else
-        error(`Unknown signature sign_algo: {snep_token_data.s}`)
+        error(`Unknown signature sign_algo: {snep_token_data.t}`)
     end
 end
 
