@@ -79,7 +79,7 @@ This is done automatically by enLNX; only use this function if you are reading d
 @return Original typed variable stored in this value, or nil if malformatted or empty
 ]]
 function enLNX.Decode(value: string?): any?
-    if value and value ~= "" then
+    if value ~= nil and value ~= "" then
         local success, data = pcall(lljson.sldecode, value)
         if not success then
             -- not an empty datastore pair, but also not slencoded data
